@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Regression Visualizations</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.24.1/plotly.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+
+        .visualization-section {
+            margin-bottom: 50px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .section-title {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .description {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .controls {
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+
+        input[type="range"] {
+            width: 150px;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .stats-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .stat-item {
+            display: inline-block;
+            margin: 10px 20px 10px 0;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 20px 0;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Linear Regression Visualizations</h1>
+        <p class="subtitle">Interactive examples to understand machine learning concepts</p>
+
+        <!-- Interactive Line Fitting -->
+        <div class="visualization-section">
+            <h2 class="section-title">🎯 Interactive Line Fitting</h2>
+            <p class="description">
+                Drag the sliders to see how changing the slope and intercept affects the regression line.
+                Try to find the line that best fits through the data points!
+            </p>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="slopeSlider">Slope (m): <span id="slopeValue">2</span></label>
+                    <input type="range" id="slopeSlider" min="-5" max="10" value="2" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="interceptSlider">Intercept (c): <span id="interceptValue">30</span></label>
+                    <input type="range" id="interceptSlider" min="-50" max="100" value="30" step="1">
+                </div>
+                <button onclick="generateNewData()">Generate New Data</button>
+                <button onclick="findBestFit()">Find Best Fit</button>
+            </div>
+
+            <div class="formula-box">
+                Y = <span id="currentSlope">2.0</span>X + <span id="currentIntercept">30</span>
+            </div>
+
+            <div id="interactivePlot" class="chart-container"></div>
+
+            <div class="stats-box">
+                <div class="stat-item">Error: <span id="currentError">0</span></div>
+                <div class="stat-item">R²: <span id="currentR2">0</span></div>
+            </div>
+        </div>
+
+        <!-- Study Hours vs Exam Scores -->
+        <div class="visualization-section">
+            <h2 class="section-title">📚 Study Hours vs Exam Scores</h2>
+            <p class="description">
+                This classic example shows how linear regression can predict exam performance based on study time.
+                Notice the positive correlation!
+            </p>
+
+            <div class="controls">
+                <button onclick="addStudyDataPoint()">Add Random Student</button>
+                <button onclick="resetStudyData()">Reset Data</button>
+                <button onclick="showPrediction()">Predict Score for 6 Hours</button>
+            </div>
+
+            <div id="studyPlot" class="chart-container"></div>
+
+            <div class="stats-box">
+                <div class="stat-item">Equation: <span id="studyEquation">Y = 5.2X + 42</span></div>
+                <div class="stat-item">Prediction for 6h: <span id="studyPrediction">73 points</span></div>
+            </div>
+        </div>
+
+        <!-- House Price Prediction -->
+        <div class="visualization-section">
+            <h2 class="section-title">🏠 House Price Prediction</h2>
+            <p class="description">
+                Real estate prediction using house size. Move the slider to see price predictions for different house
+                sizes.
+            </p>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="houseSizeSlider">House Size: <span id="houseSizeValue">1500</span> sq ft</label>
+                    <input type="range" id="houseSizeSlider" min="800" max="3000" value="1500" step="50">
+                </div>
+                <button onclick="addHouseDataPoint()">Add Random House</button>
+            </div>
+
+            <div id="housePlot" class="chart-container"></div>
+
+            <div class="stats-box">
+                <div class="stat-item">Predicted Price: ₹<span id="predictedPrice">45.2</span> lakhs</div>
+                <div class="stat-item">Price per sq ft: ₹<span id="pricePerSqft">3000</span></div>
+            </div>
+        </div>
+
+        <!-- Multiple Regression Visualization -->
+        <div class="visualization-section">
+            <h2 class="section-title">🔢 Multiple Linear Regression</h2>
+            <p class="description">
+                See how multiple features affect house prices. Each slider represents a different feature that
+                influences the final prediction.
+            </p>
+
+            <div class="grid">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="multiSize">Size: <span id="multiSizeValue">1500</span> sq ft</label>
+                        <input type="range" id="multiSize" min="800" max="3000" value="1500" step="50">
+                    </div>
+                    <div class="control-group">
+                        <label for="multiBedrooms">Bedrooms: <span id="multiBedroomsValue">3</span></label>
+                        <input type="range" id="multiBedrooms" min="1" max="5" value="3" step="1">
+                    </div>
+                    <div class="control-group">
+                        <label for="multiAge">Age: <span id="multiAgeValue">10</span> years</label>
+                        <input type="range" id="multiAge" min="0" max="30" value="10" step="1">
+                    </div>
+                    <div class="control-group">
+                        <label for="multiDistance">Distance to Metro: <span id="multiDistanceValue">3</span> km</label>
+                        <input type="range" id="multiDistance" min="0.5" max="10" value="3" step="0.5">
+                    </div>
+                </div>
+
+                <div class="stats-box">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Price Breakdown</h3>
+                    <div class="stat-item">Base Price: ₹20 lakhs</div>
+                    <div class="stat-item">Size Impact: +₹<span id="sizeImpact">45</span> lakhs</div>
+                    <div class="stat-item">Bedroom Impact: +₹<span id="bedroomImpact">15</span> lakhs</div>
+                    <div class="stat-item">Age Impact: -₹<span id="ageImpact">2</span> lakhs</div>
+                    <div class="stat-item">Location Impact: -₹<span id="locationImpact">3</span> lakhs</div>
+                    <div class="stat-item"><strong>Total: ₹<span id="totalPrice">75</span> lakhs</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Residuals Analysis -->
+        <div class="visualization-section">
+            <h2 class="section-title">📊 Model Quality: Residuals Analysis</h2>
+            <p class="description">
+                Residuals show the difference between actual and predicted values. Good models have residuals randomly
+                scattered around zero.
+            </p>
+
+            <div class="controls">
+                <button onclick="showGoodModel()">Show Good Model</button>
+                <button onclick="showBadModel()">Show Bad Model</button>
+                <button onclick="showOutliers()">Add Outliers</button>
+            </div>
+
+            <div class="grid">
+                <div id="residualPlot" class="chart-container"></div>
+                <div id="residualHist" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- Cricket Example -->
+        <div class="visualization-section">
+            <h2 class="section-title">🏏 Cricket Analytics: Strike Rate vs Runs</h2>
+            <p class="description">
+                See how a batsman's strike rate correlates with runs scored in T20 cricket. This is a perfect example of
+                linear regression in sports analytics!
+            </p>
+
+            <div class="controls">
+                <button onclick="addCricketPlayer()">Add Player Data</button>
+                <button onclick="predictCricketRuns()">Predict Runs for 140 SR</button>
+                <button onclick="resetCricketData()">Reset</button>
+            </div>
+
+            <div id="cricketPlot" class="chart-container"></div>
+
+            <div class="stats-box">
+                <div class="stat-item">Current Trend: <span id="cricketTrend">Higher strike rate = More runs</span>
+                </div>
+                <div class="stat-item">Prediction: <span id="cricketPrediction">47 runs for 140 SR</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for data
+        let interactiveData = generateStudyData();
+        let houseData = generateHouseData();
+        let cricketData = generateCricketData();
+
+        // Initialize all visualizations
+        document.addEventListener('DOMContentLoaded', function () {
+            updateInteractivePlot();
+            updateStudyPlot();
+            updateHousePlot();
+            updateMultipleRegression();
+            updateResidualPlots();
+            updateCricketPlot();
+            setupEventListeners();
+        });
+
+        // Event listeners
+        function setupEventListeners() {
+            document.getElementById('slopeSlider').addEventListener('input', updateInteractivePlot);
+            document.getElementById('interceptSlider').addEventListener('input', updateInteractivePlot);
+            document.getElementById('houseSizeSlider').addEventListener('input', updateHousePrice);
+
+            // Multiple regression sliders
+            ['multiSize', 'multiBedrooms', 'multiAge', 'multiDistance'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateMultipleRegression);
+            });
+        }
+
+        // Generate sample data functions
+        function generateStudyData() {
+            const data = [];
+            for (let i = 0; i < 20; i++) {
+                const hours = Math.random() * 10 + 1;
+                const score = hours * 5.2 + 42 + (Math.random() - 0.5) * 20;
+                data.push({ x: hours, y: Math.max(0, Math.min(100, score)) });
+            }
+            return data;
+        }
+
+        function generateHouseData() {
+            const data = [];
+            for (let i = 0; i < 50; i++) {
+                const size = Math.random() * 2000 + 800;
+                const price = size * 0.03 + 20 + (Math.random() - 0.5) * 15;
+                data.push({ x: size, y: Math.max(10, price) });
+            }
+            return data;
+        }
+
+        function generateCricketData() {
+            const data = [];
+            const strikeRates = [120, 135, 145, 160, 110, 125, 140, 155, 130, 150, 165, 115, 145, 170, 125];
+            strikeRates.forEach(sr => {
+                const runs = sr * 0.35 - 5 + (Math.random() - 0.5) * 15;
+                data.push({ x: sr, y: Math.max(0, runs) });
+            });
+            return data;
+        }
+
+        // Interactive plot functions
+        function updateInteractivePlot() {
+            const slope = parseFloat(document.getElementById('slopeSlider').value);
+            const intercept = parseFloat(document.getElementById('interceptSlider').value);
+
+            document.getElementById('slopeValue').textContent = slope.toFixed(1);
+            document.getElementById('interceptValue').textContent = intercept.toFixed(0);
+            document.getElementById('currentSlope').textContent = slope.toFixed(1);
+            document.getElementById('currentIntercept').textContent = intercept.toFixed(0);
+
+            const xValues = interactiveData.map(d => d.x);
+            const yValues = interactiveData.map(d => d.y);
+            const lineX = [Math.min(...xValues), Math.max(...xValues)];
+            const lineY = lineX.map(x => slope * x + intercept);
+
+            // Calculate error and R²
+            const predicted = xValues.map(x => slope * x + intercept);
+            const error = calculateMSE(yValues, predicted);
+            const r2 = calculateR2(yValues, predicted);
+
+            document.getElementById('currentError').textContent = error.toFixed(2);
+            document.getElementById('currentR2').textContent = r2.toFixed(3);
+
+            // Create Plotly visualization
+            const trace1 = {
+                x: xValues,
+                y: yValues,
+                mode: 'markers',
+                type: 'scatter',
+                name: 'Data Points',
+                marker: { color: '#3498db', size: 8 }
+            };
+
+            const trace2 = {
+                x: lineX,
+                y: lineY,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Your Line',
+                line: { color: '#e74c3c', width: 3 }
+            };
+
+            const layout = {
+                title: 'Interactive Linear Regression',
+                xaxis: { title: 'Study Hours' },
+                yaxis: { title: 'Exam Score' },
+                showlegend: true,
+                margin: { t: 50, r: 50, b: 50, l: 50 }
+            };
+
+            Plotly.newPlot('interactivePlot', [trace1, trace2], layout, { responsive: true });
+        }
+
+        function updateStudyPlot() {
+            const xValues = interactiveData.map(d => d.x);
+            const yValues = interactiveData.map(d => d.y);
+
+            // Calculate best fit line
+            const regression = calculateLinearRegression(xValues, yValues);
+            const lineX = [Math.min(...xValues), Math.max(...xValues)];
+            const lineY = lineX.map(x => regression.slope * x + regression.intercept);
+
+            document.getElementById('studyEquation').textContent =
+                `Y = ${regression.slope.toFixed(1)}X + ${regression.intercept.toFixed(1)}`;
+
+            const prediction = regression.slope * 6 + regression.intercept;
+            document.getElementById('studyPrediction').textContent = `${prediction.toFixed(0)} points`;
+
+            const trace1 = {
+                x: xValues,
+                y: yValues,
+                mode: 'markers',
+                type: 'scatter',
+                name: 'Students',
+                marker: { color: '#9b59b6', size: 10 }
+            };
+
+            const trace2 = {
+                x: lineX,
+                y: lineY,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Best Fit Line',
+                line: { color: '#e74c3c', width: 3 }
+            };
+
+            const layout = {
+                title: 'Study Hours vs Exam Scores',
+                xaxis: { title: 'Study Hours' },
+                yaxis: { title: 'Exam Score' },
+                showlegend: true
+            };
+
+            Plotly.newPlot('studyPlot', [trace1, trace2], layout, { responsive: true });
+        }
+
+        function updateHousePlot() {
+            const xValues = houseData.map(d => d.x);
+            const yValues = houseData.map(d => d.y);
+
+            const regression = calculateLinearRegression(xValues, yValues);
+            const lineX = [Math.min(...xValues), Math.max(...xValues)];
+            const lineY = lineX.map(x => regression.slope * x + regression.intercept);
+
+            const trace1 = {
+                x: xValues,
+                y: yValues,
+                mode: 'markers',
+                type: 'scatter',
+                name: 'Houses',
+                marker: { color: '#f39c12', size: 8 }
+            };
+
+            const trace2 = {
+                x: lineX,
+                y: lineY,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Price Trend',
+                line: { color: '#27ae60', width: 3 }
+            };
+
+            const layout = {
+                title: 'House Size vs Price (Bangalore)',
+                xaxis: { title: 'Size (sq ft)' },
+                yaxis: { title: 'Price (₹ lakhs)' },
+                showlegend: true
+            };
+
+            Plotly.newPlot('housePlot', [trace1, trace2], layout, { responsive: true });
+        }
+
+        function updateHousePrice() {
+            const size = parseInt(document.getElementById('houseSizeSlider').value);
+            document.getElementById('houseSizeValue').textContent = size;
+
+            // Simple price calculation
+            const price = size * 0.03 + 20;
+            document.getElementById('predictedPrice').textContent = price.toFixed(1);
+            document.getElementById('pricePerSqft').textContent = '3000';
+        }
+
+        function updateMultipleRegression() {
+            const size = parseInt(document.getElementById('multiSize').value);
+            const bedrooms = parseInt(document.getElementById('multiBedrooms').value);
+            const age = parseInt(document.getElementById('multiAge').value);
+            const distance = parseFloat(document.getElementById('multiDistance').value);
+
+            // Update display values
+            document.getElementById('multiSizeValue').textContent = size;
+            document.getElementById('multiBedroomsValue').textContent = bedrooms;
+            document.getElementById('multiAgeValue').textContent = age;
+            document.getElementById('multiDistanceValue').textContent = distance;
+
+            // Calculate impacts
+            const sizeImpact = size * 0.03;
+            const bedroomImpact = bedrooms * 5;
+            const ageImpact = age * 0.2;
+            const locationImpact = distance * 1;
+            const basePrice = 20;
+            const totalPrice = basePrice + sizeImpact + bedroomImpact - ageImpact - locationImpact;
+
+            document.getElementById('sizeImpact').textContent = sizeImpact.toFixed(0);
+            document.getElementById('bedroomImpact').textContent = bedroomImpact.toFixed(0);
+            document.getElementById('ageImpact').textContent = ageImpact.toFixed(0);
+            document.getElementById('locationImpact').textContent = locationImpact.toFixed(0);
+            document.getElementById('totalPrice').textContent = totalPrice.toFixed(0);
+        }
+
+        function updateCricketPlot() {
+            const xValues = cricketData.map(d => d.x);
+            const yValues = cricketData.map(d => d.y);
+
+            const regression = calculateLinearRegression(xValues, yValues);
+            const lineX = [Math.min(...xValues), Math.max(...xValues)];
+            const lineY = lineX.map(x => regression.slope * x + regression.intercept);
+
+            const trace1 = {
+                x: xValues,
+                y: yValues,
+                mode: 'markers',
+                type: 'scatter',
+                name: 'Players',
+                marker: { color: '#2ecc71', size: 10 }
+            };
+
+            const trace2 = {
+                x: lineX,
+                y: lineY,
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Performance Trend',
+                line: { color: '#e74c3c', width: 3 }
+            };
+
+            const layout = {
+                title: 'Cricket: Strike Rate vs Runs Scored',
+                xaxis: { title: 'Strike Rate' },
+                yaxis: { title: 'Runs Scored' },
+                showlegend: true
+            };
+
+            Plotly.newPlot('cricketPlot', [trace1, trace2], layout, { responsive: true });
+
+            // Update prediction
+            const prediction = regression.slope * 140 + regression.intercept;
+            document.getElementById('cricketPrediction').textContent = `${prediction.toFixed(0)} runs for 140 SR`;
+        }
+
+        function updateResidualPlots() {
+            // Generate residual data
+            const actual = [];
+            const predicted = [];
+            const residuals = [];
+
+            for (let i = 0; i < 30; i++) {
+                const actualValue = Math.random() * 50 + 50;
+                const predictedValue = actualValue + (Math.random() - 0.5) * 10;
+                actual.push(actualValue);
+                predicted.push(predictedValue);
+                residuals.push(actualValue - predictedValue);
+            }
+
+            // Residuals vs Predicted plot
+            const trace1 = {
+                x: predicted,
+                y: residuals,
+                mode: 'markers',
+                type: 'scatter',
+                name: 'Residuals',
+                marker: { color: '#9b59b6', size: 8 }
+            };
+
+            const trace2 = {
+                x: [Math.min(...predicted), Math.max(...predicted)],
+                y: [0, 0],
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Zero Line',
+                line: { color: '#e74c3c', width: 2, dash: 'dash' }
+            };
+
+            const layout1 = {
+                title: 'Residuals vs Predicted Values',
+                xaxis: { title: 'Predicted Values' },
+                yaxis: { title: 'Residuals' },
+                showlegend: true
+            };
+
+            Plotly.newPlot('residualPlot', [trace1, trace2], layout1, { responsive: true });
+
+            // Histogram of residuals
+            const trace3 = {
+                x: residuals,
+                type: 'histogram',
+                nbinsx: 10,
+                marker: { color: '#3498db', opacity: 0.7 }
+            };
+
+            const layout2 = {
+                title: 'Distribution of Residuals',
+                xaxis: { title: 'Residual Value' },
+                yaxis: { title: 'Frequency' },
+                showlegend: false
+            };
+
+            Plotly.newPlot('residualHist', [trace3], layout2, { responsive: true });
+        }
+
+        // Utility functions
+        function calculateLinearRegression(x, y) {
+            const n = x.length;
+            const sumX = x.reduce((a, b) => a + b, 0);
+            const sumY = y.reduce((a, b) => a + b, 0);
+            const sumXY = x.map((xi, i) => xi * y[i]).reduce((a, b) => a + b, 0);
+            const sumXX = x.map(xi => xi * xi).reduce((a, b) => a + b, 0);
+
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+
+            return { slope, intercept };
+        }
+
+        function calculateMSE(actual, predicted) {
+            const squares = actual.map((val, i) => Math.pow(val - predicted[i], 2));
+            return squares.reduce((a, b) => a + b, 0) / squares.length;
+        }
+
+        function calculateR2(actual, predicted) {
+            const actualMean = actual.reduce((a, b) => a + b, 0) / actual.length;
+            const totalSumSquares = actual.map(val => Math.pow(val - actualMean, 2)).reduce((a, b) => a + b, 0);
+            const residualSumSquares = actual.map((val, i) => Math.pow(val - predicted[i], 2)).reduce((a, b) => a + b, 0);
+
+            return 1 - (residualSumSquares / totalSumSquares);
+        }
+
+        // Interactive functions
+        function generateNewData() {
+            interactiveData = generateStudyData();
+            updateInteractivePlot();
+        }
+
+        function findBestFit() {
+            const xValues = interactiveData.map(d => d.x);
+            const yValues = interactiveData.map(d => d.y);
+            const regression = calculateLinearRegression(xValues, yValues);
+
+            document.getElementById('slopeSlider').value = regression.slope;
+            document.getElementById('interceptSlider').value = regression.intercept;
+            updateInteractivePlot();
+        }
+
+        function addStudyDataPoint() {
+            const hours = Math.random() * 10 + 1;
+            const score = hours * 5.2 + 42 + (Math.random() - 0.5) * 20;
+            interactiveData.push({ x: hours, y: Math.max(0, Math.min(100, score)) });
+            updateStudyPlot();
+        }
+
+        function resetStudyData() {
+            interactiveData = generateStudyData();
+            updateStudyPlot();
+        }
+
+        function showPrediction() {
+            const xValues = interactiveData.map(d => d.x);
+            const yValues = interactiveData.map(d => d.y);
+            const regression = calculateLinearRegression(xValues, yValues);
+
+            const prediction = regression.slope * 6 + regression.intercept;
+            document.getElementById('studyPrediction').textContent = `${prediction.toFixed(0)} points`;
+
+            // Add prediction point to plot
+            interactiveData.push({ x: 6, y: prediction, isPrediction: true });
+            updateStudyPlot();
+        }
+
+        function addHouseDataPoint() {
+            const size = Math.random() * 2000 + 800;
+            const price = size * 0.03 + 20 + (Math.random() - 0.5) * 15;
+            houseData.push({ x: size, y: Math.max(10, price) });
+            updateHousePlot();
+        }
+
+        function addCricketPlayer() {
+            const strikeRate = Math.random() * 60 + 110;
+            const runs = strikeRate * 0.35 - 5 + (Math.random() - 0.5) * 15;
+            cricketData.push({ x: strikeRate, y: Math.max(0, runs) });
+            updateCricketPlot();
+        }
+
+        function predictCricketRuns() {
+            const xValues = cricketData.map(d => d.x);
+            const yValues = cricketData.map(d => d.y);
+            const regression = calculateLinearRegression(xValues, yValues);
+
+            const prediction = regression.slope * 140 + regression.intercept;
+            document.getElementById('cricketPrediction').textContent = `${prediction.toFixed(0)} runs for 140 SR`;
+
+            // Add prediction point
+            cricketData.push({ x: 140, y: prediction, isPrediction: true });
+            updateCricketPlot();
+        }
+
+        function resetCricketData() {
+            cricketData = generateCricketData();
+            updateCricketPlot();
+        }
+
+        function showGoodModel() {
+            updateResidualPlots('good');
+        }
+
+        function showBadModel() {
+            updateResidualPlots('bad');
+        }
+
+        function showOutliers() {
+            updateResidualPlots('outliers');
+        }
+
+        function updateResidualPlots(type = 'good') {
+            let actual = [];
+            let predicted = [];
+            let residuals = [];
+
+            for (let i = 0; i < 40; i++) {
+                const actualValue = Math.random() * 50 + 50;
+                let predictedValue;
+
+                if (type === 'good') {
+                    predictedValue = actualValue + (Math.random() - 0.5) * 8;
+                } else if (type === 'bad') {
+                    predictedValue = actualValue + (Math.random() - 0.5) * 25 + Math.sin(i * 0.5) * 10;
+                } else if (type === 'outliers') {
+                    predictedValue = actualValue + (Math.random() - 0.5) * 8;
+                    if (i % 10 === 0) predictedValue += (Math.random() - 0.5) * 40;
+                }
+
+                actual.push(actualValue);
+                predicted.push(predictedValue);
+                residuals.push(actualValue - predictedValue);
+            }
+
+            // Residuals vs Predicted plot
+            const trace1 = {
+                x: predicted,
+                y: residuals,
+                mode: 'markers',
+                type: 'scatter',
+                name: 'Residuals',
+                marker: {
+                    color: type === 'good' ? '#2ecc71' : type === 'bad' ? '#e74c3c' : '#f39c12',
+                    size: 8
+                }
+            };
+
+            const trace2 = {
+                x: [Math.min(...predicted), Math.max(...predicted)],
+                y: [0, 0],
+                mode: 'lines',
+                type: 'scatter',
+                name: 'Zero Line',
+                line: { color: '#34495e', width: 2, dash: 'dash' }
+            };
+
+            const layout1 = {
+                title: `Residuals Plot - ${type.charAt(0).toUpperCase() + type.slice(1)} Model`,
+                xaxis: { title: 'Predicted Values' },
+                yaxis: { title: 'Residuals' },
+                showlegend: true
+            };
+
+            Plotly.newPlot('residualPlot', [trace1, trace2], layout1, { responsive: true });
+
+            // Histogram of residuals
+            const trace3 = {
+                x: residuals,
+                type: 'histogram',
+                nbinsx: 12,
+                marker: {
+                    color: type === 'good' ? '#2ecc71' : type === 'bad' ? '#e74c3c' : '#f39c12',
+                    opacity: 0.7
+                }
+            };
+
+            const layout2 = {
+                title: 'Distribution of Residuals',
+                xaxis: { title: 'Residual Value' },
+                yaxis: { title: 'Frequency' },
+                showlegend: false
+            };
+
+            Plotly.newPlot('residualHist', [trace3], layout2, { responsive: true });
+        }
+
+        // Animation functions
+        function animateLineFitting() {
+            const slopes = [-2, -1, 0, 1, 2, 3, 4, 5];
+            let currentIndex = 0;
+
+            const interval = setInterval(() => {
+                document.getElementById('slopeSlider').value = slopes[currentIndex];
+                updateInteractivePlot();
+                currentIndex++;
+
+                if (currentIndex >= slopes.length) {
+                    clearInterval(interval);
+                    findBestFit();
+                }
+            }, 800);
+        }
+
+        // Add some educational interactions
+        function explainFormula() {
+            alert(`Linear Regression Formula: Y = mX + c
+
+m (slope) = How much Y changes when X increases by 1
+c (intercept) = Value of Y when X = 0
+
+Example: If slope = 5.2 and intercept = 42
+Then: Score = 5.2 × Hours + 42
+
+This means:
+- For every extra hour studied, score increases by 5.2 points
+- Even with 0 hours of study, base score is 42 points`);
+        }
+
+        // Add hover effects and tooltips
+        function addTooltips() {
+            const buttons = document.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function () {
+                    this.style.transform = 'translateY(-2px) scale(1.02)';
+                });
+
+                button.addEventListener('mouseleave', function () {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        }
+
+        // Initialize tooltips when page loads
+        setTimeout(addTooltips, 1000);
+
+        // Add educational popups
+        function showModelExplanation(type) {
+            const explanations = {
+                simple: "Simple Linear Regression uses ONE feature to predict the target. Like predicting exam scores using only study hours.",
+                multiple: "Multiple Linear Regression uses MANY features together. Like predicting house prices using size, location, age, and bedrooms.",
+                residuals: "Residuals show prediction errors. Good models have residuals randomly scattered around zero with no patterns."
+            };
+
+            alert(explanations[type]);
+        }
+
+        // Add some fun interactions
+        let easterEggClicks = 0;
+        document.addEventListener('click', function (e) {
+            if (e.target.tagName === 'H1') {
+                easterEggClicks++;
+                if (easterEggClicks === 5) {
+                    alert("🎉 You found the easter egg! You're clearly paying attention to details - a crucial skill for data science!");
+                    easterEggClicks = 0;
+                }
+            }
+        });
+
+        // Smooth animations for better UX
+        function smoothUpdate(elementId, newValue, duration = 500) {
+            const element = document.getElementById(elementId);
+            const startValue = parseFloat(element.textContent) || 0;
+            const difference = newValue - startValue;
+            const startTime = performance.now();
+
+            function animate(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const currentValue = startValue + (difference * progress);
+
+                element.textContent = currentValue.toFixed(1);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Advanced visualization: 3D surface for multiple regression
+        function show3DSurface() {
+            // This would show how multiple features create a surface instead of a line
+            console.log("3D visualization would go here - showing how 2 features create a surface");
+        }
+
+        // Performance monitoring
+        function measurePerformance() {
+            const start = performance.now();
+            updateInteractivePlot();
+            const end = performance.now();
+            console.log(`Visualization update took ${end - start} milliseconds`);
+        }
+    </script>
+</body>
+
+</html>
